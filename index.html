@@ -1,26 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>Tap Trap Arena</title>
 
 <style>
 
 body{
 margin:0;
-font-family:Arial, sans-serif;
+font-family:Arial;
 color:white;
 text-align:center;
-overflow:hidden;
 
-background-image:url("back.png");
-background-size:cover;
-background-position:center;
-background-repeat:no-repeat;
+background:url("back.png") center/cover no-repeat fixed;
 }
 
-/* dark overlay */
+/* overlay */
 
 body::before{
 content:"";
@@ -29,43 +26,48 @@ top:0;
 left:0;
 width:100%;
 height:100%;
-background:rgba(0,0,0,0.45);
+background:rgba(0,0,0,.45);
 z-index:-1;
 }
 
 #title{
-font-size:42px;
-margin-top:20px;
-letter-spacing:4px;
+font-size:8vw;
+margin-top:15px;
 font-weight:bold;
 text-shadow:0 0 15px cyan;
 }
 
 #scoreBox{
 
-margin:12px auto;
+margin:10px auto;
 
-width:180px;
+width:160px;
 
 padding:10px;
 
-border-radius:14px;
+border-radius:12px;
 
-background:rgba(255,255,255,0.15);
+background:rgba(255,255,255,.2);
+
+font-size:22px;
 
 backdrop-filter:blur(5px);
 
-font-size:24px;
-
-box-shadow:0 0 15px rgba(255,255,255,0.4);
-
 }
+
+/* GAME AREA */
 
 #gameArea{
 
-width:100vw;
+width:90vw;
 
-height:70vh;
+height:90vw;
+
+max-width:420px;
+
+max-height:420px;
+
+margin:20px auto;
 
 position:relative;
 
@@ -77,9 +79,13 @@ position:relative;
 
 position:absolute;
 
-width:140px;
+width:28vw;
 
-height:140px;
+height:28vw;
+
+max-width:120px;
+
+max-height:120px;
 
 border-radius:50%;
 
@@ -89,7 +95,7 @@ align-items:center;
 
 justify-content:center;
 
-font-size:22px;
+font-size:4vw;
 
 font-weight:bold;
 
@@ -97,69 +103,53 @@ cursor:pointer;
 
 transform:scale(0);
 
-box-shadow:
-
-0 0 20px rgba(0,0,0,0.5),
-
-inset 0 -10px 20px rgba(0,0,0,0.5);
-
 transition:transform .2s;
 
-}
+box-shadow:0 8px 0 rgba(0,0,0,.5);
 
-/* TAP style */
+}
 
 .tap{
 
-background: radial-gradient(circle,#ff6b6b,#a10000);
-
-box-shadow:0 0 30px red;
+background:radial-gradient(circle,#ff6b6b,#a30000);
 
 }
-
-/* DON'T TAP */
 
 .dont{
 
-background: radial-gradient(circle,#63ff9c,#006b2d);
-
-box-shadow:0 0 30px lime;
+background:radial-gradient(circle,#5fff96,#006b2d);
 
 }
-
-/* pop animation */
 
 .show{
 
 transform:scale(1);
 
-animation:pop .25s ease;
+animation:pop .25s;
 
 }
 
 @keyframes pop{
 
-0%{transform:scale(0);}
+0%{transform:scale(0)}
 
-60%{transform:scale(1.15);}
+60%{transform:scale(1.2)}
 
-100%{transform:scale(1);}
+100%{transform:scale(1)}
 
 }
-
-/* press effect */
 
 .commandBtn:active{
 
 transform:scale(.85);
+
+box-shadow:0 3px 0 rgba(0,0,0,.6);
 
 }
 
 /* start button */
 
 #startBtn{
-
-margin-top:20px;
 
 padding:12px 30px;
 
@@ -170,8 +160,6 @@ border:none;
 border-radius:10px;
 
 background:gold;
-
-cursor:pointer;
 
 }
 
@@ -195,25 +183,21 @@ padding:30px;
 
 border-radius:20px;
 
-box-shadow:0 0 20px black;
-
 }
 
 #shareBtn{
 
-margin-top:12px;
+margin-top:10px;
 
-padding:10px 22px;
+padding:10px 20px;
+
+background:#2aa1ff;
 
 border:none;
 
 border-radius:10px;
 
-background:#2aa1ff;
-
 color:white;
-
-cursor:pointer;
 
 }
 
@@ -242,7 +226,7 @@ cursor:pointer;
 
 <button onclick="restartGame()">Play Again</button>
 
-<br>
+<br><br>
 
 <button id="shareBtn">Challenge Friends</button>
 
@@ -255,42 +239,41 @@ let command=""
 let timer
 let gameActive=false
 
-const scoreBox=document.getElementById("scoreBox")
-const commandBtn=document.getElementById("command")
-const startBtn=document.getElementById("startBtn")
-const gameOver=document.getElementById("gameOver")
-const finalScore=document.getElementById("finalScore")
-const shareBtn=document.getElementById("shareBtn")
-
 const commands=["TAP","DON'T TAP"]
 
 const positions=[
 
-{top:"10%",left:"10%"},
-{top:"10%",left:"45%"},
-{top:"10%",left:"80%"},
+{top:"5%",left:"5%"},
+{top:"5%",left:"36%"},
+{top:"5%",left:"67%"},
 
-{top:"40%",left:"10%"},
-{top:"40%",left:"45%"},
-{top:"40%",left:"80%"},
+{top:"36%",left:"5%"},
+{top:"36%",left:"36%"},
+{top:"36%",left:"67%"},
 
-{top:"70%",left:"10%"},
-{top:"70%",left:"45%"},
-{top:"70%",left:"80%"}
+{top:"67%",left:"5%"},
+{top:"67%",left:"36%"},
+{top:"67%",left:"67%"}
 
 ]
+
+const commandBtn=document.getElementById("command")
+const scoreBox=document.getElementById("scoreBox")
+const startBtn=document.getElementById("startBtn")
+const gameOver=document.getElementById("gameOver")
+const finalScore=document.getElementById("finalScore")
 
 startBtn.onclick=startGame
 commandBtn.onclick=handleTap
 
-function getSpeed(){
+function speed(){
 
 if(score<5) return 3000
-if(score<10) return 2600
-if(score<15) return 2200
-if(score<20) return 1800
+if(score<10) return 2500
+if(score<15) return 2000
+if(score<20) return 1700
 
-return 1500
+return 1400
 
 }
 
@@ -301,8 +284,6 @@ score=0
 scoreBox.innerHTML="Score: 0"
 
 startBtn.style.display="none"
-
-gameOver.style.display="none"
 
 gameActive=true
 
@@ -353,7 +334,7 @@ endGame()
 
 }
 
-},getSpeed())
+},speed())
 
 }
 
@@ -393,33 +374,19 @@ finalScore.innerHTML="Your Score: "+score
 
 function restartGame(){
 
-startGame()
+location.reload()
 
 }
 
-shareBtn.onclick=function(){
+/* share */
+
+document.getElementById("shareBtn").onclick=function(){
 
 let text="I scored "+score+" in Tap Trap Arena 🧠⚡ Can you beat me?"
 
 let url=window.location.href
 
-if(navigator.share){
-
-navigator.share({
-
-title:"Tap Trap Arena",
-
-text:text,
-
-url:url
-
-})
-
-}else{
-
 window.open("https://t.me/share/url?url="+url+"&text="+encodeURIComponent(text))
-
-}
 
 }
 
