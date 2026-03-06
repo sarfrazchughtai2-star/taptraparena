@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tap Trap Arena</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial, sans-serif;
+color:white;
+text-align:center;
+overflow:hidden;
+
+background-image:url("back.png");
+background-size:cover;
+background-position:center;
+background-repeat:no-repeat;
+}
+
+/* dark overlay */
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.45);
+z-index:-1;
+}
+
+#title{
+font-size:42px;
+margin-top:20px;
+letter-spacing:4px;
+font-weight:bold;
+text-shadow:0 0 15px cyan;
+}
+
+#scoreBox{
+
+margin:12px auto;
+
+width:180px;
+
+padding:10px;
+
+border-radius:14px;
+
+background:rgba(255,255,255,0.15);
+
+backdrop-filter:blur(5px);
+
+font-size:24px;
+
+box-shadow:0 0 15px rgba(255,255,255,0.4);
+
+}
+
+#gameArea{
+
+width:100vw;
+
+height:70vh;
+
+position:relative;
+
+}
+
+/* command button */
+
+.commandBtn{
+
+position:absolute;
+
+width:140px;
+
+height:140px;
+
+border-radius:50%;
+
+display:flex;
+
+align-items:center;
+
+justify-content:center;
+
+font-size:22px;
+
+font-weight:bold;
+
+cursor:pointer;
+
+transform:scale(0);
+
+box-shadow:
+
+0 0 20px rgba(0,0,0,0.5),
+
+inset 0 -10px 20px rgba(0,0,0,0.5);
+
+transition:transform .2s;
+
+}
+
+/* TAP style */
+
+.tap{
+
+background: radial-gradient(circle,#ff6b6b,#a10000);
+
+box-shadow:0 0 30px red;
+
+}
+
+/* DON'T TAP */
+
+.dont{
+
+background: radial-gradient(circle,#63ff9c,#006b2d);
+
+box-shadow:0 0 30px lime;
+
+}
+
+/* pop animation */
+
+.show{
+
+transform:scale(1);
+
+animation:pop .25s ease;
+
+}
+
+@keyframes pop{
+
+0%{transform:scale(0);}
+
+60%{transform:scale(1.15);}
+
+100%{transform:scale(1);}
+
+}
+
+/* press effect */
+
+.commandBtn:active{
+
+transform:scale(.85);
+
+}
+
+/* start button */
+
+#startBtn{
+
+margin-top:20px;
+
+padding:12px 30px;
+
+font-size:18px;
+
+border:none;
+
+border-radius:10px;
+
+background:gold;
+
+cursor:pointer;
+
+}
+
+/* game over */
+
+#gameOver{
+
+display:none;
+
+position:fixed;
+
+top:50%;
+
+left:50%;
+
+transform:translate(-50%,-50%);
+
+background:#1b1b25;
+
+padding:30px;
+
+border-radius:20px;
+
+box-shadow:0 0 20px black;
+
+}
+
+#shareBtn{
+
+margin-top:12px;
+
+padding:10px 22px;
+
+border:none;
+
+border-radius:10px;
+
+background:#2aa1ff;
+
+color:white;
+
+cursor:pointer;
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="title">TAP TRAP ARENA</div>
+
+<div id="scoreBox">Score: 0</div>
+
+<div id="gameArea">
+
+<div id="command" class="commandBtn"></div>
+
+</div>
+
+<button id="startBtn">Start Game</button>
+
+<div id="gameOver">
+
+<h2>Game Over</h2>
+
+<div id="finalScore"></div>
+
+<button onclick="restartGame()">Play Again</button>
+
+<br>
+
+<button id="shareBtn">Challenge Friends</button>
+
+</div>
+
+<script>
+
+let score=0
+let command=""
+let timer
+let gameActive=false
+
+const scoreBox=document.getElementById("scoreBox")
+const commandBtn=document.getElementById("command")
+const startBtn=document.getElementById("startBtn")
+const gameOver=document.getElementById("gameOver")
+const finalScore=document.getElementById("finalScore")
+const shareBtn=document.getElementById("shareBtn")
+
+const commands=["TAP","DON'T TAP"]
+
+const positions=[
+
+{top:"10%",left:"10%"},
+{top:"10%",left:"45%"},
+{top:"10%",left:"80%"},
+
+{top:"40%",left:"10%"},
+{top:"40%",left:"45%"},
+{top:"40%",left:"80%"},
+
+{top:"70%",left:"10%"},
+{top:"70%",left:"45%"},
+{top:"70%",left:"80%"}
+
+]
+
+startBtn.onclick=startGame
+commandBtn.onclick=handleTap
+
+function getSpeed(){
+
+if(score<5) return 3000
+if(score<10) return 2600
+if(score<15) return 2200
+if(score<20) return 1800
+
+return 1500
+
+}
+
+function startGame(){
+
+score=0
+
+scoreBox.innerHTML="Score: 0"
+
+startBtn.style.display="none"
+
+gameOver.style.display="none"
+
+gameActive=true
+
+nextCommand()
+
+}
+
+function nextCommand(){
+
+clearTimeout(timer)
+
+command=commands[Math.floor(Math.random()*2)]
+
+commandBtn.innerHTML=command
+
+commandBtn.className="commandBtn"
+
+if(command==="TAP"){
+
+commandBtn.classList.add("tap")
+
+}else{
+
+commandBtn.classList.add("dont")
+
+}
+
+let pos=positions[Math.floor(Math.random()*9)]
+
+commandBtn.style.top=pos.top
+commandBtn.style.left=pos.left
+
+commandBtn.classList.add("show")
+
+timer=setTimeout(()=>{
+
+if(command==="DON'T TAP"){
+
+score++
+
+scoreBox.innerHTML="Score: "+score
+
+nextCommand()
+
+}else{
+
+endGame()
+
+}
+
+},getSpeed())
+
+}
+
+function handleTap(){
+
+if(!gameActive) return
+
+clearTimeout(timer)
+
+if(command==="TAP"){
+
+score++
+
+scoreBox.innerHTML="Score: "+score
+
+nextCommand()
+
+}else{
+
+endGame()
+
+}
+
+}
+
+function endGame(){
+
+gameActive=false
+
+commandBtn.classList.remove("show")
+
+gameOver.style.display="block"
+
+finalScore.innerHTML="Your Score: "+score
+
+}
+
+function restartGame(){
+
+startGame()
+
+}
+
+shareBtn.onclick=function(){
+
+let text="I scored "+score+" in Tap Trap Arena 🧠⚡ Can you beat me?"
+
+let url=window.location.href
+
+if(navigator.share){
+
+navigator.share({
+
+title:"Tap Trap Arena",
+
+text:text,
+
+url:url
+
+})
+
+}else{
+
+window.open("https://t.me/share/url?url="+url+"&text="+encodeURIComponent(text))
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
