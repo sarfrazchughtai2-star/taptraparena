@@ -6,9 +6,6 @@
 
 <title>Tap Trap Arena</title>
 
-<!-- Monetag Ads -->
-<script src='//libtl.com/sdk.js' data-zone='10691857' data-sdk='show_10691857' data-auto="2/0.1/30/5/0"></script>
-
 <style>
 
 body{
@@ -125,6 +122,30 @@ border-radius:10px;
 color:white;
 }
 
+/* Ad overlay protection */
+#adBlocker {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#adBlocker.show {
+    display: flex;
+}
+
+#adBlockerText {
+    font-size: 24px;
+    margin-bottom: 20px;
+}
+
 </style>
 </head>
 
@@ -152,6 +173,11 @@ color:white;
 
 <button id="shareBtn">Challenge Friends</button>
 
+</div>
+
+<!-- Ad Blocker Overlay -->
+<div id="adBlocker">
+    <div id="adBlockerText">⏸️ PAUSED - Ad Playing</div>
 </div>
 
 <script>
@@ -188,6 +214,7 @@ const scoreBox=document.getElementById("scoreBox")
 const startBtn=document.getElementById("startBtn")
 const gameOver=document.getElementById("gameOver")
 const finalScore=document.getElementById("finalScore")
+const adBlocker = document.getElementById("adBlocker")
 
 startBtn.onclick=startGame
 commandBtn.onclick=handleTap
@@ -258,7 +285,7 @@ endGame()
 
 function handleTap(){
 
-if(!gameActive) return
+if(!gameActive || paused) return  // Block input when paused
 
 clearTimeout(timer)
 
@@ -292,25 +319,28 @@ location.reload()
 
 }
 
-/* Pause System (Ads / Tab / Telegram overlay) */
+/* Enhanced Pause System */
 
-function pauseGame(){
+function pauseGame(source = 'unknown'){
 
 if(!gameActive || paused) return
 
 paused=true
-
-remainingTime = speed() - (Date.now() - startTime)
-
+remainingTime = Math.max(0, speed() - (Date.now() - startTime))
 clearTimeout(timer)
+
+// Show visual blocker
+adBlocker.classList.add('show')
+console.log('Game paused:', source)
 
 }
 
-function resumeGame(){
+function resumeGame(source = 'unknown'){
 
 if(!gameActive || !paused) return
 
 paused=false
+adBlocker.classList.remove('show')
 
 startTime = Date.now()
 
@@ -330,20 +360,99 @@ endGame()
 
 },remainingTime)
 
+console.log('Game resumed:', source)
+
 }
 
+// Standard browser events
 document.addEventListener("visibilitychange",()=>{
-
 if(document.hidden){
-pauseGame()
+pauseGame('visibility')
 }else{
-resumeGame()
+resumeGame('visibility')
 }
-
 })
 
-window.addEventListener("blur",pauseGame)
-window.addEventListener("focus",resumeGame)
+window.addEventListener("blur",()=>pauseGame('blur'))
+window.addEventListener("focus",()=>resumeGame('focus'))
+
+/* Monetag Ad Detection & Integration */
+
+// Method 1: Detect ad iframe/container appearance
+const adObserver = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+        mutation.addedNodes.forEach((node) => {
+            if (node.nodeType === 1) { // Element node
+                // Check for common ad container signatures
+                if (node.id?.includes('monetag') || 
+                    node.className?.includes('monetag') ||
+                    node.tagName === 'IFRAME' ||
+                    node.getAttribute('data-zone') ||
+                    node.style.zIndex > 1000) {
+                    pauseGame('monetag-ad-detected')
+                }
+            }
+        })
+        
+        mutation.removedNodes.forEach((node) => {
+            if (node.nodeType === 1) {
+                if (node.id?.includes('monetag') || 
+                    node.className?.includes('monetag') ||
+                    node.getAttribute('data-zone')) {
+                    setTimeout(() => resumeGame('monetag-ad-closed'), 500)
+                }
+            }
+        })
+    })
+})
+
+adObserver.observe(document.body, {
+    childList: true,
+    subtree: true
+})
+
+// Method 2: Override window.open to catch ad triggers
+const originalOpen = window.open
+window.open = function(...args) {
+    pauseGame('window-open')
+    setTimeout(() => {
+        if (!document.querySelector('iframe[src*="monetag"]') && 
+            !document.querySelector('[id*="monetag"]')) {
+            resumeGame('window-open-check')
+        }
+    }, 1000)
+    return originalOpen.apply(this, args)
+}
+
+// Method 3: Detect click on document (ads often trigger on click)
+let clickPauseTimer
+document.addEventListener('click', (e) => {
+    // Don't pause if clicking game elements
+    if (e.target.closest('#command') || e.target.closest('#startBtn')) return
+    
+    // Small delay to see if ad opens
+    clickPauseTimer = setTimeout(() => {
+        if (document.querySelector('iframe') || document.hidden) {
+            pauseGame('click-detected')
+        }
+    }, 50)
+})
+
+// Method 4: Check for ad elements periodically
+setInterval(() => {
+    const adElements = document.querySelectorAll('iframe, [id*="ad"], [class*="ad"], [id*="monetag"]')
+    const hasVisibleAd = Array.from(adElements).some(el => {
+        const rect = el.getBoundingClientRect()
+        return rect.width > 100 && rect.height > 100 && el.style.display !== 'none'
+    })
+    
+    if (hasVisibleAd && !paused) {
+        pauseGame('periodic-check')
+    } else if (!hasVisibleAd && paused) {
+        // Only resume if we were paused by ad detection
+        resumeGame('periodic-check')
+    }
+}, 500)
 
 /* Share to Telegram Bot */
 
@@ -351,11 +460,21 @@ document.getElementById("shareBtn").onclick=function(){
 
 let text="I scored "+score+" in Tap Trap Arena 🧠⚡ Can you beat me?"
 
-let url="https://t.me/taptraparena_bot"
+let url="https://t.me/taptraparena_bot "
 
-window.open("https://t.me/share/url?url="+url+"&text="+encodeURIComponent(text))
+window.open("https://t.me/share/url?url= "+url+"&text="+encodeURIComponent(text))
 
 }
+
+// Initialize Monetag after our handlers are set up
+setTimeout(() => {
+    const script = document.createElement('script')
+    script.src = '//libtl.com/sdk.js'
+    script.setAttribute('data-zone', '10691857')
+    script.setAttribute('data-sdk', 'show_10691857')
+    script.setAttribute('data-auto', '2/0.1/30/5/0')
+    document.head.appendChild(script)
+}, 100)
 
 </script>
 
