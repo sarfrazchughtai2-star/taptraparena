@@ -70,11 +70,12 @@ transition:transform .2s;
 box-shadow:0 8px 0 rgba(0,0,0,.5);
 }
 
-.tap{
+/* Color classes - can be assigned to any command */
+.red{
 background:radial-gradient(circle,#ff6b6b,#a30000);
 }
 
-.dont{
+.green{
 background:radial-gradient(circle,#5fff96,#006b2d);
 }
 
@@ -250,10 +251,13 @@ command=commands[Math.floor(Math.random()*2)]
 commandBtn.innerHTML=command
 commandBtn.className="commandBtn"
 
-if(command==="TAP"){
-commandBtn.classList.add("tap")
+// Randomly assign color: 50% chance for red or green regardless of command
+const isRed = Math.random() < 0.5
+
+if(isRed){
+commandBtn.classList.add("red")
 }else{
-commandBtn.classList.add("dont")
+commandBtn.classList.add("green")
 }
 
 let pos=positions[Math.floor(Math.random()*9)]
