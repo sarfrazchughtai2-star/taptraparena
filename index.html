@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html>
 <head>
-<script src='//libtl.com/sdk.js' data-zone='10691857' data-sdk='show_10691857' data-auto="2/0.1/30/5/0"> </script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
 <title>Tap Trap Arena</title>
+
+<!-- Monetag Ad -->
+<script src='//libtl.com/sdk.js' data-zone='10691857' data-sdk='show_10691857' data-auto="2/0.1/30/5/0"></script>
 
 <style>
 
@@ -13,11 +16,8 @@ margin:0;
 font-family:Arial;
 color:white;
 text-align:center;
-
 background:url("back.png") center/cover no-repeat fixed;
 }
-
-/* overlay */
 
 body::before{
 content:"";
@@ -38,167 +38,91 @@ text-shadow:0 0 15px cyan;
 }
 
 #scoreBox{
-
 margin:10px auto;
-
 width:160px;
-
 padding:10px;
-
 border-radius:12px;
-
 background:rgba(255,255,255,.2);
-
 font-size:22px;
-
-backdrop-filter:blur(5px);
-
 }
-
-/* GAME AREA */
 
 #gameArea{
-
 width:90vw;
-
 height:90vw;
-
 max-width:420px;
-
 max-height:420px;
-
 margin:20px auto;
-
 position:relative;
-
 }
 
-/* command button */
-
 .commandBtn{
-
 position:absolute;
-
 width:28vw;
-
 height:28vw;
-
 max-width:120px;
-
 max-height:120px;
-
 border-radius:50%;
-
 display:flex;
-
 align-items:center;
-
 justify-content:center;
-
 font-size:4vw;
-
 font-weight:bold;
-
 cursor:pointer;
-
 transform:scale(0);
-
 transition:transform .2s;
-
 box-shadow:0 8px 0 rgba(0,0,0,.5);
-
 }
 
 .tap{
-
 background:radial-gradient(circle,#ff6b6b,#a30000);
-
 }
 
 .dont{
-
 background:radial-gradient(circle,#5fff96,#006b2d);
-
 }
 
 .show{
-
 transform:scale(1);
-
 animation:pop .25s;
-
 }
 
 @keyframes pop{
-
 0%{transform:scale(0)}
-
 60%{transform:scale(1.2)}
-
 100%{transform:scale(1)}
-
 }
 
 .commandBtn:active{
-
 transform:scale(.85);
-
 box-shadow:0 3px 0 rgba(0,0,0,.6);
-
 }
-
-/* start button */
 
 #startBtn{
-
 padding:12px 30px;
-
 font-size:18px;
-
 border:none;
-
 border-radius:10px;
-
 background:gold;
-
 }
 
-/* game over */
-
 #gameOver{
-
 display:none;
-
 position:fixed;
-
 top:50%;
-
 left:50%;
-
 transform:translate(-50%,-50%);
-
 background:#1b1b25;
-
 padding:30px;
-
 border-radius:20px;
-
 }
 
 #shareBtn{
-
 margin-top:10px;
-
 padding:10px 20px;
-
 background:#2aa1ff;
-
 border:none;
-
 border-radius:10px;
-
 color:white;
-
 }
 
 </style>
@@ -211,9 +135,7 @@ color:white;
 <div id="scoreBox">Score: 0</div>
 
 <div id="gameArea">
-
 <div id="command" class="commandBtn"></div>
-
 </div>
 
 <button id="startBtn">Start Game</button>
@@ -238,6 +160,10 @@ let score=0
 let command=""
 let timer
 let gameActive=false
+
+let paused=false
+let remainingTime=0
+let startTime=0
 
 const commands=["TAP","DON'T TAP"]
 
@@ -280,11 +206,8 @@ return 1400
 function startGame(){
 
 score=0
-
 scoreBox.innerHTML="Score: 0"
-
 startBtn.style.display="none"
-
 gameActive=true
 
 nextCommand()
@@ -298,17 +221,12 @@ clearTimeout(timer)
 command=commands[Math.floor(Math.random()*2)]
 
 commandBtn.innerHTML=command
-
 commandBtn.className="commandBtn"
 
 if(command==="TAP"){
-
 commandBtn.classList.add("tap")
-
 }else{
-
 commandBtn.classList.add("dont")
-
 }
 
 let pos=positions[Math.floor(Math.random()*9)]
@@ -318,12 +236,13 @@ commandBtn.style.left=pos.left
 
 commandBtn.classList.add("show")
 
+startTime = Date.now()
+
 timer=setTimeout(()=>{
 
 if(command==="DON'T TAP"){
 
 score++
-
 scoreBox.innerHTML="Score: "+score
 
 nextCommand()
@@ -347,7 +266,6 @@ clearTimeout(timer)
 if(command==="TAP"){
 
 score++
-
 scoreBox.innerHTML="Score: "+score
 
 nextCommand()
@@ -363,11 +281,9 @@ endGame()
 function endGame(){
 
 gameActive=false
-
 commandBtn.classList.remove("show")
 
 gameOver.style.display="block"
-
 finalScore.innerHTML="Your Score: "+score
 
 }
@@ -378,18 +294,72 @@ location.reload()
 
 }
 
-/* share */
+/* Pause if Ad Opens */
+
+document.addEventListener("visibilitychange",function(){
+
+if(document.hidden){
+
+pauseGame()
+
+}else{
+
+resumeGame()
+
+}
+
+})
+
+function pauseGame(){
+
+if(!gameActive) return
+
+paused=true
+
+remainingTime = speed() - (Date.now() - startTime)
+
+clearTimeout(timer)
+
+}
+
+function resumeGame(){
+
+if(!paused || !gameActive) return
+
+paused=false
+
+startTime = Date.now()
+
+timer=setTimeout(()=>{
+
+if(command==="DON'T TAP"){
+
+score++
+scoreBox.innerHTML="Score: "+score
+
+nextCommand()
+
+}else{
+
+endGame()
+
+}
+
+},remainingTime)
+
+}
+
+/* Share to Telegram Bot */
 
 document.getElementById("shareBtn").onclick=function(){
 
 let text="I scored "+score+" in Tap Trap Arena 🧠⚡ Can you beat me?"
 
-let url="https://t.me/taptraparena_bot?start=challenge"
+let url="https://t.me/taptraparena_bot"
 
 window.open("https://t.me/share/url?url="+url+"&text="+encodeURIComponent(text))
 
 }
-
 
 </script>
 
