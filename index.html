@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html>
 <head>
@@ -6,7 +7,7 @@
 
 <title>Tap Trap Arena</title>
 
-<!-- Monetag Ad -->
+<!-- Monetag Ads -->
 <script src='//libtl.com/sdk.js' data-zone='10691857' data-sdk='show_10691857' data-auto="2/0.1/30/5/0"></script>
 
 <style>
@@ -244,7 +245,6 @@ if(command==="DON'T TAP"){
 
 score++
 scoreBox.innerHTML="Score: "+score
-
 nextCommand()
 
 }else{
@@ -267,7 +267,6 @@ if(command==="TAP"){
 
 score++
 scoreBox.innerHTML="Score: "+score
-
 nextCommand()
 
 }else{
@@ -294,25 +293,11 @@ location.reload()
 
 }
 
-/* Pause if Ad Opens */
-
-document.addEventListener("visibilitychange",function(){
-
-if(document.hidden){
-
-pauseGame()
-
-}else{
-
-resumeGame()
-
-}
-
-})
+/* Pause System (Ads / Tab / Telegram overlay) */
 
 function pauseGame(){
 
-if(!gameActive) return
+if(!gameActive || paused) return
 
 paused=true
 
@@ -324,7 +309,7 @@ clearTimeout(timer)
 
 function resumeGame(){
 
-if(!paused || !gameActive) return
+if(!gameActive || !paused) return
 
 paused=false
 
@@ -336,7 +321,6 @@ if(command==="DON'T TAP"){
 
 score++
 scoreBox.innerHTML="Score: "+score
-
 nextCommand()
 
 }else{
@@ -348,6 +332,19 @@ endGame()
 },remainingTime)
 
 }
+
+document.addEventListener("visibilitychange",()=>{
+
+if(document.hidden){
+pauseGame()
+}else{
+resumeGame()
+}
+
+})
+
+window.addEventListener("blur",pauseGame)
+window.addEventListener("focus",resumeGame)
 
 /* Share to Telegram Bot */
 
